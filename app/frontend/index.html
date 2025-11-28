@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>AUXO — Виртуальный офис</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #111827;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.15);
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border: #1f2937;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      width: 100%;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 12px;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 20%, #a5b4fc, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: white;
+      box-shadow: 0 0 18px rgba(79, 70, 229, 0.7);
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .title-block p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+    }
+
+    /* Tabs */
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--text-main);
+    }
+
+    .tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    /* Layout */
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 14px 16px 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Forms */
+
+    form {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    input,
+    select,
+    textarea {
+      background: #020617;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 8px 9px;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.4);
+    }
+
+    textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .btn-primary {
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Tables */
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 6px 6px;
+      border-bottom: 1px solid #111827;
+    }
+
+    th {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    tr:hover td {
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    .badge.stage-new {
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    .badge.stage-neg {
+      border-color: #f97316;
+      color: #fdba74;
+    }
+
+    .badge.stage-win {
+      border-color: #22c55e;
+      color: #bbf7d0;
+    }
+
+    .text-muted {
+      color: var(--text-muted);
+    }
+
+    .text-sm {
+      font-size: 12px;
+    }
+
+    .mt-4 {
+      margin-top: 12px;
+    }
+
+    .mt-2 {
+      margin-top: 6px;
+    }
+
+    .list-empty {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 8px 0;
+    }
+
+    /* Toast */
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #020617;
+      border-radius: 12px;
+      padding: 10px 14px;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      font-size: 12px;
+      color: var(--text-main);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    .toast-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--success);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo-wrap">
+      <div class="logo">A</div>
+      <div class="title-block">
+        <h1>AUXO — виртуальный офис</h1>
+        <p>Единое пространство для компаний, сделок и событий</p>
+      </div>
+    </div>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      Сервер подключён
+    </div>
+  </header>
+
+  <!-- Навигация -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="companies">
+      <span class="tab-dot"></span> Компании
+    </button>
+    <button class="tab-btn" data-tab="deals">Сделки</button>
+    <button class="tab-btn" data-tab="events">События</button>
+  </div>
+
+  <!-- Секция: Компании -->
+  <section id="tab-companies">
+    <div class="grid">
+      <!-- Форма создания компании -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Новая компания</div>
+            <div class="card-sub">
+              Быстро добавь клиента в систему, остальное AUXO возьмёт на себя
+            </div>
+          </div>
+          <span class="pill">Создание записи</span>
+        </div>
+
+        <form id="company-form">
+          <div class="field">
+            <label>Название компании *</label>
+            <input type="text" name="name" required placeholder="ООО «Горизонт»" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label>ИНН</label>
+              <input type="text" name="inn" placeholder="7712345678" />
+            </div>
+            <div class="field">
+              <label>Город</label>
+              <input type="text" name="city" placeholder="Москва" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label>Отрасль</label>
+              <input type="text" name="industry" placeholder="Строительство, IT, опт..." />
+            </div>
+            <div class="field">
+              <label>Годовой оборот (₽)</label>
+              <input type="number" name="annual_revenue" min="0" step="100000" placeholder="100000000" />
+            </div>
+          </div>
+
+          <button class="btn-primary" type="submit">
+            + Добавить компанию
+          </button>
+        </form>
+      </div>
+
+      <!-- Список компаний -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Компании</div>
+            <div class="card-sub">Последние добавленные организации</div>
+          </div>
+          <button class="btn-secondary" type="button" id="refresh-companies">
+            Обновить
+          </button>
+        </div>
+
+        <div id="companies-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Секция: Сделки -->
+  <section id="tab-deals" style="display:none;">
+    <div class="grid">
+      <!-- Форма сделки -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Новая сделка</div>
+            <div class="card-sub">
+              Привяжи сделку к компании и зафиксируй ожидания по сумме
+            </div>
+          </div>
+          <span class="pill">Воронка продаж</span>
+        </div>
+
+        <form id="deal-form">
+          <div class="field">
+            <label>Компания *</label>
+            <select name="company_id" id="deal-company-select" required>
+              <option value="">Выбери компанию...</option>
+            </select>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label>Этап</label>
+              <select name="stage">
+                <option value="new_lead">Новый лид</option>
+                <option value="negotiation">Переговоры</option>
+                <option value="proposal">Коммерческое предложение</option>
+                <option value="won">Сделка успешна</option>
+                <option value="lost">Сделка проиграна</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Ожидаемая сумма (₽)</label>
+              <input type="number" name="expected_amount" min="0" step="10000" placeholder="500000" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label>Следующий шаг (дата)</label>
+              <input type="datetime-local" name="next_step_date" />
+            </div>
+            <div class="field">
+              <label>Валюта</label>
+              <select name="currency">
+                <option value="RUB">RUB</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Описание следующего шага</label>
+            <textarea name="next_step_description" placeholder="Позвонить, обсудить условия..."></textarea>
+          </div>
+
+          <button class="btn-primary" type="submit">
+            + Создать сделку
+          </button>
+        </form>
+      </div>
+
+      <!-- Список сделок -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Сделки</div>
+            <div class="card-sub">
+              Все активные сделки в системе
+            </div>
+          </div>
+          <button class="btn-secondary" type="button" id="refresh-deals">
+            Обновить
+          </button>
+        </div>
+
+        <div id="deals-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Секция: События -->
+  <section id="tab-events" style="display:none;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">События</div>
+          <div class="card-sub">
+            Хронология действий в системе: создание компаний, сделок,
+            автоматические шаги AUXO
+          </div>
+        </div>
+        <button class="btn-secondary" type="button" id="refresh-events">
+          Обновить
+        </button>
+      </div>
+
+      <div id="events-list"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast">
+  <span class="toast-dot"></span>
+  <span id="toast-text"></span>
+</div>
+
+<script>
+  // ======= ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ =======
+
+  const toastEl = document.getElementById("toast");
+  const toastTextEl = document.getElementById("toast-text");
+
+  function showToast(text) {
+    toastTextEl.textContent = text;
+    toastEl.classList.add("show");
+    setTimeout(() => toastEl.classList.remove("show"), 2600);
+  }
+
+  async function apiGet(path) {
+    const res = await fetch(path);
+    if (!res.ok) {
+      throw new Error("Ошибка " + res.status);
+    }
+    return res.json();
+  }
+
+  async function apiPost(path, payload) {
+    const res = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      console.error("Ошибка ответа:", text);
+      throw new Error("Ошибка " + res.status);
+    }
+    return res.json();
+  }
+
+  // ======= ТАБЫ =======
+
+  const tabButtons = document.querySelectorAll(".tab-btn");
+  const sections = {
+    companies: document.getElementById("tab-companies"),
+    deals: document.getElementById("tab-deals"),
+    events: document.getElementById("tab-events"),
+  };
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.tab;
+      // переключаем кнопки
+      tabButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      // переключаем секции
+      Object.entries(sections).forEach(([name, el]) => {
+        el.style.display = name === tab ? "block" : "none";
+      });
+    });
+  });
+
+  // ======= КОМПАНИИ =======
+
+  const companiesListEl = document.getElementById("companies-list");
+  const companyForm = document.getElementById("company-form");
+  const refreshCompaniesBtn = document.getElementById("refresh-companies");
+  const dealCompanySelect = document.getElementById("deal-company-select");
+
+  async function loadCompanies() {
+    companiesListEl.innerHTML = '<div class="text-sm text-muted">Загрузка...</div>';
+    try {
+      const companies = await apiGet("/companies");
+      renderCompanies(companies);
+      fillCompaniesSelect(companies);
+    } catch (e) {
+      console.error(e);
+      companiesListEl.innerHTML =
+        '<div class="list-empty">Не удалось загрузить компании.</div>';
+    }
+  }
+
+  function renderCompanies(companies) {
+    if (!companies.length) {
+      companiesListEl.innerHTML =
+        '<div class="list-empty">Пока нет ни одной компании.</div>';
+      return;
+    }
+
+    let html = '<table><thead><tr>' +
+      "<th>ID</th><th>Название</th><th>ИНН</th><th>Отрасль</th><th>Оборот</th><th>Город</th>" +
+      "</tr></thead><tbody>";
+
+    for (const c of companies) {
+      html += `<tr>
+        <td>${c.id}</td>
+        <td>${c.name}</td>
+        <td>${c.inn || "-"}</td>
+        <td>${c.industry || "-"}</td>
+        <td>${c.annual_revenue ? c.annual_revenue.toLocaleString("ru-RU") : "-"}</td>
+        <td>${c.city || "-"}</td>
+      </tr>`;
+    }
+    html += "</tbody></table>";
+
+    companiesListEl.innerHTML = html;
+  }
+
+  function fillCompaniesSelect(companies) {
+    dealCompanySelect.innerHTML =
+      '<option value="">Выбери компанию...</option>';
+    for (const c of companies) {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = `#${c.id} • ${c.name}`;
+      dealCompanySelect.appendChild(opt);
+    }
+  }
+
+  companyForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const formData = new FormData(companyForm);
+    const payload = {
+      name: formData.get("name") || "",
+      inn: formData.get("inn") || null,
+      industry: formData.get("industry") || null,
+      city: formData.get("city") || null,
+      annual_revenue: formData.get("annual_revenue")
+        ? Number(formData.get("annual_revenue"))
+        : null,
+      status: "active",
+    };
+
+    try {
+      const btn = companyForm.querySelector("button[type=submit]");
+      btn.disabled = true;
+      await apiPost("/companies", payload);
+      showToast("Компания успешно добавлена");
+      companyForm.reset();
+      await loadCompanies();
+    } catch (e) {
+      console.error(e);
+      alert("Ошибка при создании компании");
+    } finally {
+      const btn = companyForm.querySelector("button[type=submit]");
+      btn.disabled = false;
+    }
+  });
+
+  refreshCompaniesBtn.addEventListener("click", loadCompanies);
+
+  // ======= СДЕЛКИ =======
+
+  const dealsListEl = document.getElementById("deals-list");
+  const dealForm = document.getElementById("deal-form");
+  const refreshDealsBtn = document.getElementById("refresh-deals");
+
+  async function loadDeals() {
+    dealsListEl.innerHTML = '<div class="text-sm text-muted">Загрузка...</div>';
+    try {
+      const deals = await apiGet("/deals");
+      renderDeals(deals);
+    } catch (e) {
+      console.error(e);
+      dealsListEl.innerHTML =
+        '<div class="list-empty">Не удалось загрузить сделки.</div>';
+    }
+  }
+
+  function stageBadge(stage) {
+    switch (stage) {
+      case "new_lead":
+        return '<span class="badge stage-new">Новый лид</span>';
+      case "negotiation":
+        return '<span class="badge stage-neg">Переговоры</span>';
+      case "proposal":
+        return '<span class="badge stage-neg">Коммерческое предложение</span>';
+      case "won":
+        return '<span class="badge stage-win">Успешно</span>';
+      case "lost":
+        return '<span class="badge">Проиграна</span>';
+      default:
+        return `<span class="badge">${stage}</span>`;
+    }
+  }
+
+  function renderDeals(deals) {
+    if (!deals.length) {
+      dealsListEl.innerHTML =
+        '<div class="list-empty">Сделки ещё не созданы.</div>';
+      return;
+    }
+
+    let html = '<table><thead><tr>' +
+      "<th>ID</th><th>Компания</th><th>Этап</th><th>Ожидаемая сумма</th><th>Следующий шаг</th>" +
+      "</tr></thead><tbody>";
+
+    for (const d of deals) {
+      const date = d.next_step_date
+        ? new Date(d.next_step_date).toLocaleString("ru-RU")
+        : "-";
+      html += `<tr>
+        <td>${d.id}</td>
+        <td>#${d.company_id}</td>
+        <td>${stageBadge(d.stage)}</td>
+        <td>${d.expected_amount ? d.expected_amount.toLocaleString("ru-RU") + " " + d.currency : "-"}</td>
+        <td>
+          <div class="text-sm">${d.next_step_description || "-"}</div>
+          <div class="text-sm text-muted">${date}</div>
+        </td>
+      </tr>`;
+    }
+    html += "</tbody></table>";
+
+    dealsListEl.innerHTML = html;
+  }
+
+  dealForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const formData = new FormData(dealForm);
+    const nextStepRaw = formData.get("next_step_date");
+
+    const payload = {
+      company_id: Number(formData.get("company_id")),
+      contact_id: null,
+      stage: formData.get("stage") || "new_lead",
+      expected_amount: formData.get("expected_amount")
+        ? Number(formData.get("expected_amount"))
+        : null,
+      actual_amount: null,
+      currency: formData.get("currency") || "RUB",
+      manager_virtual: "AI",
+      next_step_date: nextStepRaw ? new Date(nextStepRaw).toISOString() : null,
+      next_step_description:
+        formData.get("next_step_description") || null,
+    };
+
+    try {
+      const btn = dealForm.querySelector("button[type=submit]");
+      btn.disabled = true;
+      await apiPost("/deals", payload);
+      showToast("Сделка успешно создана");
+      dealForm.reset();
+      await loadDeals();
+      await loadEvents(); // так как создаётся событие
+    } catch (e) {
+      console.error(e);
+      alert("Ошибка при создании сделки");
+    } finally {
+      const btn = dealForm.querySelector("button[type=submit]");
+      btn.disabled = false;
+    }
+  });
+
+  refreshDealsBtn.addEventListener("click", loadDeals);
+
+  // ======= СОБЫТИЯ =======
+
+  const eventsListEl = document.getElementById("events-list");
+  const refreshEventsBtn = document.getElementById("refresh-events");
+
+  async function loadEvents() {
+    eventsListEl.innerHTML = '<div class="text-sm text-muted">Загрузка...</div>';
+    try {
+      const events = await apiGet("/events");
+      renderEvents(events);
+    } catch (e) {
+      console.error(e);
+      eventsListEl.innerHTML =
+        '<div class="list-empty">Не удалось загрузить события.</div>';
+    }
+  }
+
+  function renderEvents(events) {
+    if (!events.length) {
+      eventsListEl.innerHTML =
+        '<div class="list-empty">Событий пока нет.</div>';
+      return;
+    }
+
+    let html = '<table><thead><tr>' +
+      "<th>Время</th><th>Тип</th><th>Объект</th><th>Описание</th>" +
+      "</tr></thead><tbody>";
+
+    for (const ev of events) {
+      const dt = new Date(ev.created_at).toLocaleString("ru-RU");
+      html += `<tr>
+        <td>${dt}</td>
+        <td>${ev.event_type}</td>
+        <td>${ev.entity_type} #${ev.entity_id}</td>
+        <td>${ev.description || "-"}</td>
+      </tr>`;
+    }
+    html += "</tbody></table>";
+
+    eventsListEl.innerHTML = html;
+  }
+
+  refreshEventsBtn.addEventListener("click", loadEvents);
+
+  // ======= ИНИЦИАЛИЗАЦИЯ =======
+
+  (async function init() {
+    await loadCompanies();
+    await loadDeals();
+    await loadEvents();
+  })();
+</script>
+</body>
+</html>
